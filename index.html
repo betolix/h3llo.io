@@ -1490,6 +1490,7 @@
           clearTimeout(tapTimer);
           taps++;
           if (taps >= 7) { taps = 0; open(); return; }
+          if (taps === 2) document.dispatchEvent(new CustomEvent('h3llo:workspace-double-tap'));
           tapTimer = setTimeout(() => {
             const single = taps === 1;
             taps = 0;
@@ -1507,17 +1508,11 @@
 (function(){
  const brand=document.getElementById('brandName'),link=document.getElementById('brandWorkspace');
  function show(open){link.hidden=!open;brand.setAttribute('aria-expanded',String(open))}
- let taps=0,lastTap=0,lastTouch=0;
- brand.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='touch')return;
-  const now=Date.now();lastTouch=now;
-  taps=now-lastTap>2000?1:taps+1;lastTap=now;
-  if(taps===7){show(link.hidden);taps=0}
- });
- brand.addEventListener('click',e=>{if(Date.now()-lastTouch<1000)e.preventDefault()});
- brand.addEventListener('dblclick',e=>{e.preventDefault();if(Date.now()-lastTouch>=1000)show(link.hidden)});
+ brand.addEventListener('dblclick',e=>{e.preventDefault();if(!matchMedia('(hover: none)').matches)show(link.hidden)});
+ document.addEventListener('h3llo:workspace-double-tap',()=>show(true));
+ document.addEventListener('h3llo:easter-egg',()=>show(false));
  brand.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();show(true);link.focus()}});
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('.brand-launcher')){show(false);taps=0}});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.brand-launcher')){show(false)}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!link.hidden){show(false);brand.focus()}});
 })();
 </script>
